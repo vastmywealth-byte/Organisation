@@ -94,8 +94,7 @@ a{color:var(--gold)}
     <h3 style="margin-top:16px">Your path</h3>
     <div class="card path" id="path"></div>
     <h3 style="margin-top:16px">Your earning potential</h3>
-    <div class="sub" style="margin:4px 0 8px"><a id="demoLink" href="team-demo.html" target="_blank" rel="noopener" style="color:var(--gold)">See how a whole team earns, how the MIS fills and how to add members &rarr;</a></div>
-    <div class="sub">Slide to set how much you could get disbursed each month in at least 2 loan types. We show what you would earn from your own business, before tax.</div>
+    <div class="sub">Try it with your own numbers. It opens in a new tab, so you will not lose your place here.</div>
     <div class="card" id="calc"></div>
     <div class="row2"><button class="btn line" id="back1">Back</button><button class="btn gold" id="to3">Continue</button></div>
   </section>
@@ -227,43 +226,15 @@ function renderPath() {
     box.appendChild(d);
   });
 }
-var CALC_MAX = 20000000, CALC_STEP = 500000;   // up to ₹2 crore a month per loan type, in steps of ₹5 lakh
 function renderCalc() {
   var box = $("calc"); clear(box);
-  if (!S.info.products.length) { box.appendChild(el("div", "sub", "No loan types are set up yet.")); return; }
-  S.calc = S.calc || {};
-  var res = el("div", "result");
-  function update() {
-    var picked = 0, total = 0, biz = 0;
-    S.info.products.forEach(function (p) {
-      var v = Number(S.calc[p.code]) || 0;
-      if (v > 0) { picked++; biz += v; total += p.selfSourced * v / 10000000; }
-    });
-    clear(res);
-    if (picked < 2) {
-      res.appendChild(el("div", "sub", "Choose at least 2 loan types to see your earning potential. Selected so far: " + picked + "."));
-      return;
-    }
-    res.appendChild(el("div", "sub", "Your earning potential per month"));
-    res.appendChild(el("div", "big", inr(total)));
-    res.appendChild(el("div", "sub", "about " + inr(total * 12) + " a year, on " + amt(biz) + " disbursed each month"));
-    var pos = S.info.ranks[0];
-    S.info.ranks.forEach(function (r) { if (biz >= r.target) pos = r; });
-    if (pos.order > 0) res.appendChild(el("div", "pitch", "At this level of business you would reach the " + pos.title + " position, where you can build your own team."));
-    else if (S.info.ranks[1]) res.appendChild(el("div", "pitch", "The next position, " + S.info.ranks[1].title + ", starts at " + amt(S.info.ranks[1].target) + " of business in a month."));
-  }
-  S.info.products.forEach(function (p) {
-    var row = el("div", "lt"), top = el("div", "top"), nm = el("span", "", p.name), val = el("b", "", "Not selected");
-    top.appendChild(nm); top.appendChild(val); row.appendChild(top);
-    var r = document.createElement("input"); r.type = "range"; r.min = 0; r.max = CALC_MAX; r.step = CALC_STEP; r.value = Number(S.calc[p.code]) || 0;
-    r.setAttribute("aria-label", p.name + " disbursed per month");
-    function show() { var v = Number(r.value) || 0; S.calc[p.code] = v; val.textContent = v > 0 ? amt(v) + " a month" : "Not selected"; update(); }
-    r.addEventListener("input", show);
-    row.appendChild(r); box.appendChild(row);
-    var v0 = Number(S.calc[p.code]) || 0; if (v0 > 0) val.textContent = amt(v0) + " a month";
-  });
-  box.appendChild(res); update();
-  box.appendChild(el("div", "fine", "This is an illustration only, not a promise of income. Real payouts depend on the lender and the loan. It counts your own business only, before TDS and GST, and assumes every loan is disbursed and paid by the lender."));
+  var m = /[?&]ref=([^&]+)/.exec(location.search);
+  var a = el("a", "btn gold", "Open the earning calculator");
+  a.href = "team-demo.html" + (m ? "?ref=" + m[1] : ""); a.target = "_blank"; a.rel = "noopener";
+  a.style.cssText = "display:block;text-align:center;text-decoration:none;margin-top:10px";
+  box.appendChild(el("div", "", "Build a sample team and see what you could earn each month, how your reports fill themselves and how to add team members."));
+  box.appendChild(a);
+  box.appendChild(el("div", "fine", "This is an illustration only, not a promise of income. Real payouts depend on loans that are actually disbursed and paid to us by the lender, before TDS and GST."));
 }
 
 /* ---------- step 3: rules ---------- */
@@ -317,7 +288,7 @@ function start() {
     S.info = r; S.calc = {};
     var z = $("fZone"); clear(z); z.appendChild(el("option", "", "Choose…")); z.firstChild.value = "";
     r.zones.forEach(function (n) { var o = el("option", "", n); o.value = n; z.appendChild(o); });
-    var m = /[?&]ref=([^&]+)/.exec(location.search); if (m && $("demoLink")) $("demoLink").href = "team-demo.html?ref=" + m[1]; if (m) $("fRef").value = decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9\-]/g, "").slice(0, 24);
+    var m = /[?&]ref=([^&]+)/.exec(location.search); if (m) $("fRef").value = decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9\-]/g, "").slice(0, 24);
     $("loading").classList.add("hidden"); renderRanks(); show(1);
   }).catch(function (e) {
     $("loading").classList.add("hidden");

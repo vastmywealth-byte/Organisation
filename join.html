@@ -80,9 +80,9 @@ a{color:var(--gold)}
   <section id="s1" class="hidden">
     <div class="steplabel">Step 1 of 4</div>
     <h2>Which position do you want to work towards?</h2>
-    <p class="sub">Everyone starts as a Partner. Positions are earned from your monthly business, so they cannot be bought or handed out. Pick the one you are aiming for, and you will see exactly what it takes.</p>
+    <p class="sub">Everyone starts as a Partner. Positions are earned from your monthly business, so they cannot be bought or handed out. Tap a position to see what it takes, then apply for the one you are aiming for.</p>
     <div id="rankCards"></div>
-    <button class="btn gold" id="to2" disabled>Continue</button>
+    <button class="btn gold hidden" id="to2" disabled>Continue</button>
     <p class="fine">Already registered? <a href="./">Log in</a></p>
   </section>
 
@@ -173,30 +173,38 @@ function show(step) {
 }
 
 /* ---------- step 1: goal ---------- */
+var OPENRANK = "";
 function renderRanks() {
   var box = $("rankCards"); clear(box);
   var fr = firstRecruit();
   S.info.ranks.forEach(function (r) {
+    var open = OPENRANK === r.key;
     var c = el("div", "card rank" + (S.goal === r.key ? " sel" : ""));
-    c.setAttribute("role", "button"); c.tabIndex = 0;
     var top = el("div", "top");
-    top.appendChild(el("h3", "", r.title));
+    top.setAttribute("role", "button"); top.tabIndex = 0; top.setAttribute("aria-expanded", open ? "true" : "false");
+    var left = el("div"); left.style.cssText = "display:flex;gap:8px;align-items:center;min-width:0";
+    left.appendChild(el("span", "", open ? "\u25BE" : "\u25B8")); left.appendChild(el("h3", "", r.title));
+    top.appendChild(left);
     top.appendChild(r.order === 0 ? el("span", "tag ok", "Everyone starts here") : el("span", "tag", r.target ? amt(r.target) + " a month" : ""));
     c.appendChild(top);
-    var ul = el("ul");
-    ul.appendChild(el("li", "", r.order === 0 ? "No target. Bring loan customers and earn on your own business." : "Reach " + amt(r.target) + " of business in a month (your own plus your team's)."));
-    ul.appendChild(el("li", "", "Keep " + ownShareText() + " of the commission on your own business."));
-    ul.appendChild(el("li", "", r.pct > 0 ? "Team bonus: " + r.pct + "% of the company pool on your team's business." : "No team bonus yet."));
-    ul.appendChild(el("li", "", r.canRecruit ? "You can add your own team members." : (fr ? "Adding team members unlocks at " + fr.title + "." : "")));
-    ul.appendChild(el("li", "", r.next ? "Next level: " + r.next.title + " at " + amt(r.next.target) + " a month." : "This is the top position."));
-    c.appendChild(ul);
-    function pick() { S.goal = r.key; $("to2").disabled = false; renderRanks(); }
-    c.addEventListener("click", pick);
-    c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    function toggle() { OPENRANK = open ? "" : r.key; renderRanks(); }
+    top.addEventListener("click", toggle);
+    top.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    if (open) {
+      var ul = el("ul");
+      ul.appendChild(el("li", "", r.order === 0 ? "No target. Bring loan customers and earn on your own business." : "Reach " + amt(r.target) + " of business in a month (your own plus your team's)."));
+      ul.appendChild(el("li", "", "Keep " + ownShareText() + " of the commission on your own business."));
+      ul.appendChild(el("li", "", r.pct > 0 ? "Team bonus: " + r.pct + "% of the company pool on your team's business." : "No team bonus yet."));
+      ul.appendChild(el("li", "", r.canRecruit ? "You can add your own team members." : (fr ? "Adding team members unlocks at " + fr.title + "." : "")));
+      ul.appendChild(el("li", "", r.next ? "Next level: " + r.next.title + " at " + amt(r.next.target) + " a month." : "This is the top position."));
+      c.appendChild(ul);
+      var ap = el("button", "btn gold", "Apply for " + r.title); ap.style.cssText = "width:100%;margin-top:10px";
+      ap.addEventListener("click", function (e) { e.stopPropagation(); S.goal = r.key; $("to2").disabled = false; $("to2").onclick(); });
+      c.appendChild(ap);
+    }
     box.appendChild(c);
   });
-  var note = el("p", "fine", "Company pool = the company's share of each commission. Team bonuses are paid out of it, so they never reduce what your team members earn.");
-  box.appendChild(note);
+  box.appendChild(el("p", "fine", "Tap a position to see what it takes. Company pool = the company's share of each commission. Team bonuses are paid out of it, so they never reduce what your team members earn."));
 }
 
 /* ---------- step 2: how it works, path, illustration ---------- */

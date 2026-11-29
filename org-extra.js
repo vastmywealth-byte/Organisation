@@ -276,6 +276,29 @@
     }).catch(function (e) { var box = $('bzLeads'); if (box) box.innerHTML = '<div class="err">' + esc(e.message) + '</div>'; });
   }
 
+
+  /* ===================== SHARE THE TEAM DEMO (Me tab) ===================== */
+  if (typeof viewMe === 'function') {
+    var _vm = viewMe;
+    viewMe = function () {
+      _vm.apply(this, arguments);
+      try {
+        if (!ME || !ME.seat || ME.seat.role === 'Support' || !(ME.canRecruit || []).length) return;
+        var base = location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, '');
+        var link = base + 'team-demo.html?ref=' + encodeURIComponent(ME.seat.code);
+        var card = document.createElement('div'); card.className = 'card'; card.id = 'xDemo';
+        card.innerHTML = '<h3>Recruit a partner</h3><div class="sub" style="margin:4px 0 8px">Send this page to someone you want in your team. It shows how a team earns, with your link built in, so they join under you.</div>' +
+          '<div class="acts"><button class="btn btn-gold btn-sm" id="xDemoShare">Share</button><button class="btn btn-line btn-sm" id="xDemoCopy">Copy link</button></div>';
+        $('main').appendChild(card);
+        $('xDemoShare').onclick = function () {
+          if (navigator.share) navigator.share({ title: 'Join my team at Vast My Wealth', text: 'See how a team earns and how to join:', url: link }).catch(function () {});
+          else { try { navigator.clipboard.writeText(link); toast('Link copied'); } catch (e) { prompt('Copy this link', link); } }
+        };
+        $('xDemoCopy').onclick = function () { try { navigator.clipboard.writeText(link).then(function () { toast('Link copied'); }, function () { prompt('Copy this link', link); }); } catch (e) { prompt('Copy this link', link); } };
+      } catch (e) { /* the card is optional */ }
+    };
+  }
+
   // if the shell was already built before this file loaded (rare), add the tab now
   if (typeof SHELL_BUILT !== 'undefined' && SHELL_BUILT && ME && bizOk() && !$('nav').querySelector('[data-nav="biz"]')) {
     var b0 = document.createElement('button'); b0.setAttribute('data-nav', 'biz'); b0.textContent = 'Biz Tool';

@@ -123,7 +123,7 @@ function api(action, extra) {
   var p = { action: action }; for (var k in (extra || {})) p[k] = extra[k];
   return fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(p) }).then(function (r) { return r.json(); });
 }
-function showErr(m) { $("err").innerHTML = m ? '<div class="err">' + esc(m) + ' <button class="btn sm" id="retry">Try again</button></div>' : ""; if (m) $("retry").onclick = boot; }
+function showErr(m) { if (m && $("result") && !RES) $("result").innerHTML = '<div class="sub">The calculator could not load. Use the button above to try again.</div>'; $("err").innerHTML = m ? '<div class="err">' + esc(m) + ' <button class="btn sm" id="retry">Try again</button></div>' : ""; if (m) $("retry").onclick = boot; }
 
 // ---- sample team from the sliders: You -> direct partners -> their partners
 function build() {
@@ -149,7 +149,7 @@ function run() {
   var my = ++SEQ;
   api("orgDemoSim", { nodes: TREE, product: $("sP").value }).then(function (r) {
     if (my !== SEQ) return;
-    if (!r.success) { showErr(r.error || "Could not calculate."); return; }
+    if (!r.success) { showErr(r.authExpired ? "The calculator is not available right now. Please try again later." : (r.error || "Could not calculate.")); return; }
     showErr(""); RES = r.nodes; draw();
   }).catch(function () { if (my === SEQ) showErr("Could not reach the server. Check your connection."); });
 }
@@ -226,7 +226,7 @@ function staticParts() {
 function boot() {
   showErr("");
   api("orgJoinInfo").then(function (r) {
-    if (!r.success) { showErr(r.error || "Could not load."); return; }
+    if (!r.success) { showErr(r.authExpired ? "This page is not available right now. Please try again later." : (r.error || "Could not load.")); return; }
     INFO = r;
     var sel = $("sP"); sel.innerHTML = '<option value="ALL">All loan types (typical mix)</option>' + (r.products || []).map(function (p) { return '<option value="' + esc(p.code) + '">' + esc(p.name) + '</option>'; }).join("");
     staticParts(); onChange();

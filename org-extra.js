@@ -86,11 +86,14 @@
       var active = CACHE.team.filter(function (s) { return s.status === 'Active'; }).length;
       var h = '<div class="stats" style="margin-top:12px">' + box(CACHE.team.length, 'People in your team') + box(active, 'Active') +
         Object.keys(r.fill || {}).map(function (k) { return box(r.fill[k].active, k); }).join('') + '</div>';
+      var nSup = CACHE.team.filter(function (s) { return s.isSupport || s.role === 'Support'; }).length;
+      if (!support) h += '<div class="acts" style="margin-top:10px"><button class="btn btn-line btn-sm" id="xAddSup">+ Add support staff' + (nSup ? ' (' + nSup + ' now)' : '') + '</button></div>';
       if (!ME.recruitUnlocked && !support) h += '<div class="pitch">Adding partners and team members unlocks automatically when your monthly business reaches the first rank. You can add support staff now.</div>';
       if (r.pendingMoves) h += '<div class="sub">' + r.pendingMoves + ' move request(s) waiting for admin approval.</div>';
       if (CACHE.team.length > 6) h += '<div class="field" style="margin-top:10px"><input id="xq" placeholder="Search name, mobile or code" value="' + escA(EX.q) + '"></div>';
       h += '<div id="xTree"></div>';
       $('main').innerHTML = h;
+      if ($('xAddSup')) $('xAddSup').onclick = function () { openAddSeat(ME.seat.code, 'Support'); };
       if ($('xq')) $('xq').addEventListener('input', function () { EX.q = this.value.trim().toLowerCase(); drawTree(); });
       drawTree();
     }).catch(fail);
@@ -104,19 +107,20 @@
   });
 
   /* ===================== SHORT ADD FORM ===================== */
-  openAddSeat = function (parent) {
+  openAddSeat = function (parent, role) {
+    var wantSupport = role === 'Support';
     parent = (typeof parent === 'string' && parent) ? parent : ME.seat.code;
     var canPartner = ME.canRecruit.indexOf('Partner') !== -1;
     var p = parent === ME.seat.code ? selfNode() : ((CACHE.team || []).filter(function (s) { return s.code === parent; })[0] || { code: parent, name: parent, role: '' });
     var parentCanPartner = parent === ME.seat.code ? canPartner : (p.canRecruit === true);
-    openSheet('<h3>Add team member</h3>' +
-      '<div class="sub" style="margin-bottom:10px">Joins under <b>' + esc(parent === ME.seat.code ? 'you' : (p.name || p.code)) + '</b> (' + esc(p.code) + '). Everyone starts as a Partner; rank is earned from business.</div>' +
+    openSheet('<h3>' + (wantSupport ? 'Add support staff' : 'Add team member') + '</h3>' +
+      '<div class="sub" style="margin-bottom:10px">Joins under <b>' + esc(parent === ME.seat.code ? 'you' : (p.name || p.code)) + '</b> (' + esc(p.code) + '). ' + (wantSupport ? 'Support staff check documents for your customers. They do not earn from the company, so they get only their login details by e-mail. Add as many as you need.' : 'Everyone starts as a Partner; rank is earned from business.') + '</div>' +
       '<div class="field"><label>Name</label><input id="asName"></div>' +
       '<div class="field"><label>Mobile (10 digits)</label><input id="asMobile" inputmode="numeric" maxlength="10"></div>' +
       '<div class="field"><label>E-mail (login PIN is sent here)</label><input id="asEmail" type="email"></div>' +
       '<details style="margin:6px 0 10px"><summary style="cursor:pointer;color:var(--gold);font-weight:700">Change role or who they report to</summary>' +
       '<div class="field" style="margin-top:8px"><label>Role</label><select id="asRole">' +
-      (parentCanPartner ? '<option value="Partner">Partner (brings customers, earns on own business)</option>' : '') +
+      (parentCanPartner && !wantSupport ? '<option value="Partner">Partner (brings customers, earns on own business)</option>' : '') +
       '<option value="Support">Support executive (helps with documents, no earnings)</option></select></div>' +
       '<div class="field"><label>Reports to</label><select id="asParent">' + seatOptions('') + '</select></div></details>' +
       '<div id="asErr"></div><button class="btn btn-gold btn-block" id="asSave">Create login</button>');
@@ -276,6 +280,30 @@
     }).catch(function (e) { var box = $('bzLeads'); if (box) box.innerHTML = '<div class="err">' + esc(e.message) + '</div>'; });
   }
 
+
+
+  /* ===================== BACK BUTTON ===================== */
+  // Back closes an open sheet first, then returns to Overview from any other tab, and only leaves the app from Overview.
+  var HG = { on: false, armed: false };
+  function sheetOpen() { var r = $('sheetRoot'); return !!(r && r.innerHTML.trim()); }
+  function pushApp() { try { history.pushState({ vmw: 'app' }, ''); } catch (e) {} }
+  function armHistory() {
+    if (HG.on) return; HG.on = true;
+    try { history.replaceState({ vmw: 'base' }, ''); } catch (e) {}
+    pushApp();
+    // some browsers ignore an entry added without a tap, so add one more on the first tap
+    document.addEventListener('click', function once() { document.removeEventListener('click', once, true); if (history.state && history.state.vmw === 'app') return; pushApp(); }, true);
+    window.addEventListener('popstate', function () {
+      if (!SHELL_BUILT || !ME) return;                  // login screen: normal behaviour
+      if (sheetOpen()) { closeSheet(); pushApp(); return; }
+      if (TAB && TAB !== 'ov') { go('ov'); pushApp(); return; }
+      // already on Overview: let the phone leave the app (we are on a spare entry, so step back once more)
+      if (history.state && history.state.vmw) { HG.leaving = true; history.back(); }
+    });
+  }
+  var _bs2 = buildShell;
+  buildShell = function () { _bs2(); armHistory(); };
+  if (typeof SHELL_BUILT !== 'undefined' && SHELL_BUILT) armHistory();
 
   /* ===================== SHARE THE TEAM DEMO (Me tab) ===================== */
   if (typeof viewMe === 'function') {

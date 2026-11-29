@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How a Vast My Wealth team earns</title>
+<meta name="theme-color" content="#16233F">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0E1628;--panel:#16233F;--panel-2:#1D2D4F;--line:#2A3C63;--text:#EAF0FF;--muted:#9FB0D3;--gold:#D4A64A;--ok:#4CC38A;--ok-bg:rgba(76,195,138,.14);--warn:#F0B94B;--warn-bg:rgba(240,185,75,.14);--bad:#F0665E}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:calc(14px + env(safe-area-inset-top)) 0 calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+h1,h2,h3,p,ul,ol{margin:0}
+h1{font-size:24px;line-height:1.2} h2{font-size:19px;margin:30px 0 4px;color:var(--gold)} h3{font-size:15px}
+.sub{color:var(--muted);font-size:13.5px}
+.head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.head img{width:46px;height:46px;border-radius:50%}
+.head b{color:var(--gold);font-size:15px}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13px;margin:12px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.hidden{display:none!important}
+.field{margin:12px 0}
+.field label{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-bottom:4px}
+.field label b{color:var(--gold);font-variant-numeric:tabular-nums;text-align:right}
+input[type=range]{width:100%;accent-color:var(--gold)}
+select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font:inherit}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--panel-2);color:var(--text);border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer;text-decoration:none;text-align:center}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:700}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.big{font-size:30px;font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums;line-height:1.15}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:var(--panel-2);border-radius:10px;padding:9px 11px;min-width:0}
+.mini b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.mini span{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--panel-2);color:var(--muted)}
+.tag.g{background:rgba(212,166,74,.16);color:var(--gold)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.bar{height:9px;border-radius:6px;background:var(--panel-2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin:6px 0}
+.kids{margin-left:8px;padding-left:7px;border-left:2px solid var(--line)}
+.nrow{display:flex;gap:8px;align-items:flex-start}
+.nmain{flex:1;min-width:0}
+.nfig{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nfig b{color:var(--text);font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13.5px}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+tr:last-child td{border-bottom:0}
+.flow{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:10px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;min-width:0}
+.step .n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#1a1405;font-weight:800;align-items:center;justify-content:center;font-size:13px;margin-bottom:6px}
+.step p{font-size:13.5px;color:var(--muted);margin-top:3px}
+.phone{background:#0a1020;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;font-size:12.5px}
+.phone .row{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--panel);border-radius:8px;padding:6px 8px;margin:4px 0}
+.phone .row.in{margin-left:14px}
+.phone .fake{background:var(--panel-2);border-radius:6px;padding:5px 8px;margin:4px 0;color:var(--muted)}
+.phone .gb{background:var(--gold);color:#1a1405;border-radius:6px;padding:2px 8px;font-weight:700;font-size:12px;white-space:nowrap}
+.ladder .card{margin:8px 0}
+.ladder .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.err{background:rgba(240,102,94,.14);color:var(--bad);border-radius:10px;padding:10px 12px;margin:10px 0}
+.cta{position:sticky;bottom:0;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);margin-top:22px}
+.fine{font-size:12px;color:var(--muted);margin-top:18px}
+@media (max-width:420px){.grid2{grid-template-columns:1fr 1fr}.big{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><img src="logo.jpg" alt="" onerror="this.style.display='none'"><div><b>Vast My Wealth</b><div class="sub">Partner programme</div></div></div>
+  <h1>See how a team earns</h1>
+  <p class="sub" style="margin-top:6px">Build a sample team with the sliders. The amounts below come from our actual rank rules and payout rates, calculated for you each time.</p>
+  <div class="note"><b>Illustration only, not a promise of income.</b> What you actually earn depends on loans that are really disbursed and paid to us by the lender. Amounts are before tax.</div>
+  <div id="err"></div>
+
+  <h2>1. Build a sample team</h2>
+  <div class="card">
+    <div class="field"><label for="sOwn"><span>Business you bring yourself, each month</span><b id="vOwn"></b></label><input id="sOwn" type="range" min="0" max="10000000" step="500000" value="1000000"></div>
+    <div class="field"><label for="sD"><span>Partners you add directly</span><b id="vD"></b></label><input id="sD" type="range" min="0" max="6" step="1" value="3"></div>
+    <div class="field"><label for="sDB"><span>Business each of them brings, each month</span><b id="vDB"></b></label><input id="sDB" type="range" min="0" max="5000000" step="250000" value="1500000"></div>
+    <div class="field"><label for="sS"><span>Partners each of them adds</span><b id="vS"></b></label><input id="sS" type="range" min="0" max="5" step="1" value="2"></div>
+    <div class="field"><label for="sSB"><span>Business each of those brings, each month</span><b id="vSB"></b></label><input id="sSB" type="range" min="0" max="3000000" step="250000" value="800000"></div>
+    <div class="field"><label for="sP">Loan type</label><select id="sP"><option value="ALL">All loan types (typical mix)</option></select></div>
+  </div>
+
+  <div class="card" id="result"><div class="sub">Calculating…</div></div>
+
+  <h2>2. Your team</h2>
+  <div class="sub">Tap ▸ to open a branch. Each person's rank is earned from their own business plus their team's.</div>
+  <div id="tree" style="margin-top:8px"></div>
+
+  <h2>3. How your MIS fills itself</h2>
+  <div class="sub">You never build a report by hand. Every lead carries the chain of people above it, so each person sees their own team's numbers.</div>
+  <div class="flow" id="flow"></div>
+  <h3 style="margin-top:18px">What your MIS would show for this sample team</h3>
+  <div class="sub" id="misNote"></div>
+  <div class="tw" style="margin-top:8px"><table id="mis"></table></div>
+
+  <h2>4. How you add team members</h2>
+  <div class="sub" id="addIntro"></div>
+  <div class="flow" id="addFlow"></div>
+
+  <h2>5. Ranks and what they unlock</h2>
+  <div class="ladder" id="ladder"></div>
+
+  <div class="fine" id="fine"></div>
+  <div class="cta"><a class="btn gold" id="join" style="display:block" href="join.html">Join the programme</a></div>
+</div>
+
+<script>
+var API_URL = "https://vmw-portal-api.vastmywealth.workers.dev/";
+var INFO = null, RES = null, OPEN = { Y: true }, TREE = [], TO = null, SEQ = 0;
+var AVG_LOAN = 2500000, LEADS_PER_DEAL = 3, SENT_PER_DEAL = 2;   // sample-MIS assumptions, stated on the page
+function $(id) { return document.getElementById(id); }
+function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+function inr(n) { return "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN"); }
+function amt(n) { n = Number(n) || 0; if (n >= 10000000) return "₹" + (n / 10000000).toFixed(2).replace(/\.?0+$/, "") + " crore"; if (n >= 100000) return "₹" + (n / 100000).toFixed(2).replace(/\.?0+$/, "") + " lakh"; return inr(n); }
+function api(action, extra) {
+  var p = { action: action }; for (var k in (extra || {})) p[k] = extra[k];
+  return fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(p) }).then(function (r) { return r.json(); });
+}
+function showErr(m) { $("err").innerHTML = m ? '<div class="err">' + esc(m) + ' <button class="btn sm" id="retry">Try again</button></div>' : ""; if (m) $("retry").onclick = boot; }
+
+// ---- sample team from the sliders: You -> direct partners -> their partners
+function build() {
+  var d = +$("sD").value, s = +$("sS").value, nodes = [], meta = {};
+  nodes.push({ c: "Y", p: "", b: +$("sOwn").value }); meta.Y = { name: "You", parent: "" };
+  for (var i = 1; i <= d; i++) {
+    var di = "D" + i; nodes.push({ c: di, p: "Y", b: +$("sDB").value }); meta[di] = { name: "Partner " + i, parent: "Y" };
+    for (var j = 1; j <= s; j++) { var sj = di + "S" + j; nodes.push({ c: sj, p: di, b: +$("sSB").value }); meta[sj] = { name: "Partner " + i + "." + j, parent: di }; }
+  }
+  TREE = nodes; META = meta; return nodes;
+}
+var META = {};
+function labels() {
+  $("vOwn").textContent = amt(+$("sOwn").value); $("vD").textContent = $("sD").value;
+  $("vDB").textContent = amt(+$("sDB").value); $("vS").textContent = $("sS").value; $("vSB").textContent = amt(+$("sSB").value);
+}
+function onChange() {
+  labels(); build();
+  $("sDB").disabled = +$("sD").value === 0; $("sS").disabled = +$("sD").value === 0; $("sSB").disabled = +$("sD").value === 0 || +$("sS").value === 0;
+  clearTimeout(TO); TO = setTimeout(run, 250);
+}
+function run() {
+  var my = ++SEQ;
+  api("orgDemoSim", { nodes: TREE, product: $("sP").value }).then(function (r) {
+    if (my !== SEQ) return;
+    if (!r.success) { showErr(r.error || "Could not calculate."); return; }
+    showErr(""); RES = r.nodes; draw();
+  }).catch(function () { if (my === SEQ) showErr("Could not reach the server. Check your connection."); });
+}
+
+// ---- drawing
+function kids(code) { return TREE.filter(function (n) { return n.p === code; }).map(function (n) { return n.c; }); }
+function countBelow(code) { var n = 0; kids(code).forEach(function (c) { n += 1 + countBelow(c); }); return n; }
+function nodeHtml(code) {
+  var r = RES[code], k = kids(code), open = !!OPEN[code], me = code === "Y";
+  var total = r.ownEarn + r.overrideEarn;
+  var h = '<div class="node"><div class="nrow"><button class="btn sm" style="visibility:' + (k.length ? "visible" : "hidden") + '" data-tog="' + code + '" aria-label="Open or close">' + (open ? "▾" : "▸") + '</button><div class="nmain">' +
+    '<div><b>' + esc(META[code].name) + '</b> <span class="tag g">' + esc(r.title) + '</span>' + (k.length ? ' <span class="sub">' + countBelow(code) + ' below</span>' : '') + '</div>' +
+    '<div class="nfig"><span>Own business <b>' + amt(r.own) + '</b></span><span>With team <b>' + amt(r.team) + '</b></span><span>' + (me ? "You earn" : "Earns") + ' <b style="color:var(--ok)">' + inr(total) + '</b></span></div></div></div></div>';
+  if (open && k.length) h += '<div class="kids">' + k.map(nodeHtml).join("") + "</div>";
+  return h;
+}
+function rankIdx(key) { for (var i = 0; i < INFO.ranks.length; i++) if (INFO.ranks[i].key === key) return i; return 0; }
+function draw() {
+  var y = RES.Y, tds = INFO.tds || {};
+  var from = y.overrideEarn, own = y.ownEarn, tot = own + from, net = tot * (1 - (Number(tds.pan) || 0) / 100);
+  var ri = rankIdx(y.key), nxt = INFO.ranks[ri + 1];
+  var h = '<div class="sub">You earn this month, before tax</div><div class="big">' + inr(tot) + '</div>' +
+    '<div class="grid2" style="margin-top:10px"><div class="mini"><b>' + inr(own) + '</b><span>From customers you bring yourself</span></div><div class="mini"><b>' + inr(from) + '</b><span>From your team\'s business</span></div></div>' +
+    '<div class="grid2" style="margin-top:10px"><div class="mini"><b>' + esc(y.title) + '</b><span>Your rank this month</span></div><div class="mini"><b>' + amt(y.team) + '</b><span>Business counted for you</span></div></div>';
+  if (tds.pan) h += '<div class="sub" style="margin-top:8px">After ' + tds.pan + '% TDS (with PAN): about <b style="color:var(--text)">' + inr(net) + '</b>. GST is added only if you are GST-registered.</div>';
+  if (nxt) {
+    var pct = Math.min(100, y.team / nxt.target * 100);
+    h += '<div style="margin-top:12px" class="sub">Next rank: <b style="color:var(--text)">' + esc(nxt.title) + '</b> at ' + amt(nxt.target) + ' a month. ' + (y.team >= nxt.target ? "Reached." : amt(nxt.target - y.team) + " to go.") + '</div><div class="bar"><i style="width:' + pct + '%"></i></div>';
+  } else h += '<div class="sub" style="margin-top:10px">This is the top rank.</div>';
+  $("result").innerHTML = h;
+  $("tree").innerHTML = nodeHtml("Y");
+  drawMis();
+}
+function drawMis() {
+  var rows = [], tot = { leads: 0, sent: 0, dis: 0, amt: 0 };
+  function f(b) { var deals = Math.round(b / AVG_LOAN); return { leads: deals * LEADS_PER_DEAL, sent: deals * SENT_PER_DEAL, dis: deals, amt: b }; }
+  function add(name, b) { var x = f(b); rows.push('<tr><td>' + esc(name) + '</td><td>' + x.leads + '</td><td>' + (x.leads - x.sent) + '</td><td>' + x.sent + '</td><td>' + x.dis + '</td><td>' + amt(x.amt) + '</td></tr>'); tot.leads += x.leads; tot.sent += x.sent; tot.dis += x.dis; tot.amt += x.amt; }
+  add("You (own customers)", RES.Y.own);
+  kids("Y").forEach(function (c) { add(META[c].name + " and team", RES[c].team); });
+  var all = f(RES.Y.team);
+  $("mis").innerHTML = '<tr><th>Source</th><th>Leads</th><th>Documents pending</th><th>Sent to lender</th><th>Disbursed</th><th>Disbursed amount</th></tr>' + rows.join("") +
+    '<tr><td><b>Your whole team</b></td><td><b>' + all.leads + '</b></td><td><b>' + (all.leads - all.sent) + '</b></td><td><b>' + all.sent + '</b></td><td><b>' + all.dis + '</b></td><td><b>' + amt(all.amt) + '</b></td></tr>';
+  $("misNote").textContent = "Sample figures: the disbursed amounts are the business you set above. Leads and loan counts assume an average loan of " + amt(AVG_LOAN) + " and about 1 in " + LEADS_PER_DEAL + " leads reaching disbursal. Your real MIS uses real leads.";
+}
+
+function staticParts() {
+  var first = null; INFO.ranks.forEach(function (r) { if (!first && r.order > 0 && r.canRecruit) first = r; });
+  $("flow").innerHTML = [
+    ["Customer applies", "The customer applies through your link or you add them. The lead is stamped with you and everyone above you."],
+    ["Documents checked", "Our support team verifies documents. You see which leads are waiting, on hold or rejected."],
+    ["Sent to a lender", "A verified lead goes to a lender or DSA. The status updates as the lender responds."],
+    ["Loan disbursed", "The lender's disbursed amount is recorded on the lead. It counts as business for you and every person above you."],
+    ["Lender pays us", "When the commission is received we record it. Your own share is booked straight away."],
+    ["Month closes", "Ranks update, team overrides are booked and your monthly statement is created. Your MIS and earnings update on their own."]
+  ].map(function (s, i) { return '<div class="step"><span class="n">' + (i + 1) + '</span><h3>' + s[0] + '</h3><p>' + s[1] + '</p></div>'; }).join("");
+
+  var ft = first ? first.title : "your first rank", tg = first ? amt(first.target) : "";
+  $("addIntro").textContent = first ? "Everyone joins as a Partner. Adding your own team members unlocks when your monthly business reaches " + tg + " (" + ft + "). Until then you can still add support staff, and anyone who joins through your link is placed under you or the nearest person above you who can add team." : "Adding team members unlocks as you reach your first rank.";
+  $("addFlow").innerHTML = [
+    ["Open the Team tab", "Your whole team is a tree. Tap a name to open their branch.", '<div class="phone"><div class="row"><span><b>You</b> · ' + esc(ft) + '</span><span class="gb">+ Add below</span></div><div class="row in"><span>Partner 1</span><span class="tag">Move…</span></div><div class="row in"><span>Partner 2</span><span class="tag">Move…</span></div></div>'],
+    ["Tap + Add below", "Use it on yourself or on anyone in your team who can add people. The person is placed right there.", '<div class="phone"><div class="row"><span><b>Partner 1</b></span><span class="gb">+ Add below</span></div></div>'],
+    ["Enter three details", "Name, mobile and e-mail. Who they report to is already filled in.", '<div class="phone"><div class="fake">Name</div><div class="fake">Mobile (10 digits)</div><div class="fake">E-mail</div><div class="gb" style="display:block;text-align:center;padding:6px">Create login</div></div>'],
+    ["They get a PIN by e-mail", "The new partner logs in, and appears in your tree. Their business counts toward your rank from the first loan.", '<div class="phone"><div class="row in"><span>New partner</span><span class="tag ok">Active</span></div></div>'],
+    ["Or share your link", "Anyone who joins through your personal link is placed in your team automatically. Find it in the app under Me.", '<div class="phone"><div class="fake">org.vastmywealth.com/join.html?ref=YOURCODE</div></div>']
+  ].map(function (s, i) { return '<div class="step"><span class="n">' + (i + 1) + '</span><h3>' + s[0] + '</h3><p>' + s[1] + '</p>' + s[2] + '</div>'; }).join("");
+
+  $("ladder").innerHTML = INFO.ranks.map(function (r, i) {
+    return '<div class="card"><div class="top"><h3>' + esc(r.title) + '</h3><span class="tag g">' + (i ? "from " + amt(r.target) + " a month" : "Where everyone starts") + '</span></div>' +
+      '<div class="sub" style="margin-top:6px">' + (i ? "Team override rate <b style=\"color:var(--text)\">" + r.pct + "%</b>. " : "You earn on the loans you bring. ") + (r.canRecruit ? "Can add team members." : "Team members unlock at " + (first ? first.title : "the next rank") + ".") + '</div></div>';
+  }).join("") + '<div class="sub">The override rate applies to the team-override part of each deal, after the people below you have taken theirs. The sliders above show the rupee result, calculated with the real rates.</div>';
+  $("fine").textContent = "Rank is earned each month from business counted that month. A rank is lost only after " + INFO.demoteAfter + " months in a row below its target. You work as an independent partner. Payouts are made monthly for the closed month, after TDS" + (INFO.tds ? " (" + INFO.tds.pan + "% with PAN, " + INFO.tds.noPan + "% without)" : "") + ". Examples on this page are illustrations, not guaranteed earnings.";
+}
+
+function boot() {
+  showErr("");
+  api("orgJoinInfo").then(function (r) {
+    if (!r.success) { showErr(r.error || "Could not load."); return; }
+    INFO = r;
+    var sel = $("sP"); sel.innerHTML = '<option value="ALL">All loan types (typical mix)</option>' + (r.products || []).map(function (p) { return '<option value="' + esc(p.code) + '">' + esc(p.name) + '</option>'; }).join("");
+    staticParts(); onChange();
+  }).catch(function () { showErr("Could not reach the server. Check your connection."); });
+}
+document.addEventListener("click", function (e) { var t = e.target.closest("[data-tog]"); if (t) { var c = t.getAttribute("data-tog"); OPEN[c] = !OPEN[c]; $("tree").innerHTML = nodeHtml("Y"); } });
+["sOwn", "sD", "sDB", "sS", "sSB", "sP"].forEach(function (id) { $(id).addEventListener("input", onChange); $(id).addEventListener("change", onChange); });
+(function () {
+  var m = /[?&]ref=([^&]+)/.exec(location.search), ref = m ? decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9\-]/g, "").slice(0, 24) : "";
+  if (ref) $("join").href = "join.html?ref=" + encodeURIComponent(ref);
+})();
+labels(); build(); boot();
+</script>
+</body>
+</html>

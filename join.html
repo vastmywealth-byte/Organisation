@@ -94,6 +94,7 @@ a{color:var(--gold)}
     <h3 style="margin-top:16px">Your path</h3>
     <div class="card path" id="path"></div>
     <h3 style="margin-top:16px">Your earning potential</h3>
+    <div class="sub" style="margin:4px 0 8px"><a id="demoLink" href="team-demo.html" target="_blank" rel="noopener" style="color:var(--gold)">See how a whole team earns, how the MIS fills and how to add members &rarr;</a></div>
     <div class="sub">Slide to set how much you could get disbursed each month in at least 2 loan types. We show what you would earn from your own business, before tax.</div>
     <div class="card" id="calc"></div>
     <div class="row2"><button class="btn line" id="back1">Back</button><button class="btn gold" id="to3">Continue</button></div>
@@ -308,7 +309,7 @@ function start() {
     S.info = r; S.calc = {};
     var z = $("fZone"); clear(z); z.appendChild(el("option", "", "Choose…")); z.firstChild.value = "";
     r.zones.forEach(function (n) { var o = el("option", "", n); o.value = n; z.appendChild(o); });
-    var m = /[?&]ref=([^&]+)/.exec(location.search); if (m) $("fRef").value = decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9\-]/g, "").slice(0, 24);
+    var m = /[?&]ref=([^&]+)/.exec(location.search); if (m && $("demoLink")) $("demoLink").href = "team-demo.html?ref=" + m[1]; if (m) $("fRef").value = decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9\-]/g, "").slice(0, 24);
     $("loading").classList.add("hidden"); renderRanks(); show(1);
   }).catch(function (e) {
     $("loading").classList.add("hidden");

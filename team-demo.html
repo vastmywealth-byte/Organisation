@@ -21,6 +21,9 @@ h1{font-size:24px;line-height:1.2} h2{font-size:19px;margin:30px 0 4px;color:var
 .note{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13px;margin:12px 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 .hidden{display:none!important}
+.tabs{display:flex;gap:8px;margin-bottom:6px}.tabs .btn{flex:1}.pend{opacity:.55;transition:opacity .15s}
+.meter{margin-top:12px;border-radius:12px;padding:10px 12px;background:var(--panel-2)}.meter.ok{background:var(--ok-bg)}.meter.no{background:var(--warn-bg)}
+.lvl{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}.lvl h3{color:var(--gold);font-size:14px;margin-bottom:2px}
 .field{margin:12px 0}
 .field label{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-bottom:4px}
 .field label b{color:var(--gold);font-variant-numeric:tabular-nums;text-align:right}
@@ -74,18 +77,27 @@ tr:last-child td{border-bottom:0}
   <div class="head"><img src="logo.jpg" alt="" onerror="this.style.display='none'"><div><b>Vast My Wealth</b><div class="sub">Partner programme</div></div></div>
   <h1>See how a team earns</h1>
   <p class="sub" style="margin-top:6px">Build a sample team with the sliders. The amounts below come from our actual rank rules and payout rates, calculated for you each time.</p>
-  <div class="note"><b>Illustration only..</b> What you actually earn depends on loans that are disbursed and confirmation with payment received from Lenders. Amounts are before tax.</div>
+  <div class="note"><b>Illustration only, not a promise of income.</b> What you actually earn depends on loans that are really disbursed and paid to us by the lender. Amounts are before tax.</div>
   <div id="err"></div>
 
   <h2>1. Build a sample team</h2>
-  <div class="card">
+  <div class="tabs" id="modeTabs"><button class="btn gold" data-mode="plan">Plan a position</button><button class="btn" data-mode="quick">Quick view</button></div>
+
+  <div class="card" id="panelPlan">
+    <div class="field"><label for="gGoal"><span>The position you are aiming for</span></label><select id="gGoal"></select></div>
+    <div class="field"><label for="gOwn"><span>Business you bring yourself, each month</span><b id="vgOwn"></b></label><input id="gOwn" type="range" min="0" max="1000000" step="50000" value="0"><div class="sub" id="gOwnMax"></div></div>
+    <div id="gLevels"></div>
+    <button class="btn sm" id="gMax" style="margin-top:6px">Set everyone at their target</button>
+  </div>
+
+  <div class="card hidden" id="panelQuick">
     <div class="field"><label for="sOwn"><span>Business you bring yourself, each month</span><b id="vOwn"></b></label><input id="sOwn" type="range" min="0" max="10000000" step="500000" value="1000000"></div>
     <div class="field"><label for="sD"><span>Partners you add directly</span><b id="vD"></b></label><input id="sD" type="range" min="0" max="6" step="1" value="3"></div>
     <div class="field"><label for="sDB"><span>Business each of them brings, each month</span><b id="vDB"></b></label><input id="sDB" type="range" min="0" max="5000000" step="250000" value="1500000"></div>
     <div class="field"><label for="sS"><span>Partners each of them adds</span><b id="vS"></b></label><input id="sS" type="range" min="0" max="5" step="1" value="2"></div>
     <div class="field"><label for="sSB"><span>Business each of those brings, each month</span><b id="vSB"></b></label><input id="sSB" type="range" min="0" max="3000000" step="250000" value="800000"></div>
-    <div class="field"><label for="sP">Loan type</label><select id="sP"><option value="ALL">All loan types (typical mix)</option></select></div>
   </div>
+  <div class="card"><div class="field" style="margin:0"><label for="sP">Loan type</label><select id="sP"><option value="ALL">All loan types (typical mix)</option></select></div></div>
 
   <div class="card" id="result"><div class="sub">Calculating…</div></div>
 
@@ -113,7 +125,8 @@ tr:last-child td{border-bottom:0}
 
 <script>
 var API_URL = "https://vmw-portal-api.vastmywealth.workers.dev/";
-var INFO = null, RES = null, OPEN = { Y: true }, TREE = [], TO = null, SEQ = 0;
+var INFO = null, RES = null, ROOTFROM = {}, OPEN = { Y: true }, TREE = [], TO = null, MODE = "plan", G = { goal: "", own: 0, lv: [] }, DEPTH = {};
+var inFlight = false, dirty = false, MAXN = 150;
 var AVG_LOAN = 2500000, LEADS_PER_DEAL = 3, SENT_PER_DEAL = 2;   // sample-MIS assumptions, stated on the page
 function $(id) { return document.getElementById(id); }
 function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
@@ -125,33 +138,106 @@ function api(action, extra) {
 }
 function showErr(m) { if (m && $("result") && !RES) $("result").innerHTML = '<div class="sub">The calculator could not load. Use the button above to try again.</div>'; $("err").innerHTML = m ? '<div class="err">' + esc(m) + ' <button class="btn sm" id="retry">Try again</button></div>' : ""; if (m) $("retry").onclick = boot; }
 
-// ---- sample team from the sliders: You -> direct partners -> their partners
-function build() {
-  var d = +$("sD").value, s = +$("sS").value, nodes = [], meta = {};
+// ---- sample team from the sliders
+function quickBuild() {
+  var d = +$("sD").value, s = +$("sS").value, nodes = [], meta = {}; DEPTH = { Y: 0 };
   nodes.push({ c: "Y", p: "", b: +$("sOwn").value }); meta.Y = { name: "You", parent: "" };
   for (var i = 1; i <= d; i++) {
-    var di = "D" + i; nodes.push({ c: di, p: "Y", b: +$("sDB").value }); meta[di] = { name: "Partner " + i, parent: "Y" };
-    for (var j = 1; j <= s; j++) { var sj = di + "S" + j; nodes.push({ c: sj, p: di, b: +$("sSB").value }); meta[sj] = { name: "Partner " + i + "." + j, parent: di }; }
+    var di = "D" + i; nodes.push({ c: di, p: "Y", b: +$("sDB").value }); meta[di] = { name: "Partner " + i, parent: "Y" }; DEPTH[di] = 1;
+    for (var j = 1; j <= s; j++) { var sj = di + "S" + j; nodes.push({ c: sj, p: di, b: +$("sSB").value }); meta[sj] = { name: "Partner " + i + "." + j, parent: di }; DEPTH[sj] = 2; }
   }
   TREE = nodes; META = meta; return nodes;
 }
+// plan mode: you -> next rank down -> next rank down ... each level spread under the one above
+function planRanks() {            // ranks below the goal, nearest first
+  if (!INFO || !G.goal) return [];
+  var gi = rankIdx(G.goal), out = [];
+  for (var i = gi - 1; i >= 0; i--) out.push(INFO.ranks[i]);
+  return out;
+}
+function capFor(r) {              // highest business a person at this rank can bring and still be at that rank
+  if (r.target > 0) return r.target;
+  var first = INFO.ranks.filter(function (x) { return x.target > 0; })[0];
+  return first ? Math.max(50000, Math.floor(first.target * 0.9 / 50000) * 50000) : 300000;
+}
+function stepFor(max) { return Math.max(10000, Math.round(max / 40 / 10000) * 10000); }
+function planTotal(counts) { var t = 1, per = 1; counts.forEach(function (c) { per *= c; t += per; }); return t; }
+function planBuild() {
+  var lv = planRanks(), nodes = [], meta = {}; DEPTH = { Y: 0 };
+  nodes.push({ c: "Y", p: "", b: G.own }); meta.Y = { name: "You", parent: "" };
+  var layer = ["Y"];
+  lv.forEach(function (r, li) {
+    var next = [], cnt = G.lv[li].count, k = 0;
+    layer.forEach(function (par) {
+      for (var i = 1; i <= cnt; i++) {
+        var id = par === "Y" ? "L" + li + "_" + i : par + "_" + i; k++;
+        nodes.push({ c: id, p: par, b: G.lv[li].biz });
+        var path = par === "Y" ? String(i) : meta[par].path + "." + i;
+        meta[id] = { name: r.title + " " + path, path: path, parent: par }; DEPTH[id] = li + 1; next.push(id);
+      }
+    });
+    layer = next;
+  });
+  TREE = nodes; META = meta; return nodes;
+}
+function build() { return MODE === "plan" ? planBuild() : quickBuild(); }
 var META = {};
 function labels() {
   $("vOwn").textContent = amt(+$("sOwn").value); $("vD").textContent = $("sD").value;
   $("vDB").textContent = amt(+$("sDB").value); $("vS").textContent = $("sS").value; $("vSB").textContent = amt(+$("sSB").value);
 }
+function planLabels() {
+  $("vgOwn").textContent = amt(G.own);
+  planRanks().forEach(function (r, i) { var c = $("vc" + i), b = $("vb" + i); if (c) c.textContent = G.lv[i].count; if (b) b.textContent = amt(G.lv[i].biz); });
+}
+function planControls() {         // rebuild the level sliders when the goal changes
+  var goal = INFO.ranks.filter(function (r) { return r.key === G.goal; })[0], lv = planRanks(), box = $("gLevels");
+  var oMax = goal.target || capFor(goal);
+  $("gOwn").max = oMax; $("gOwn").step = stepFor(oMax); G.own = Math.min(G.own || Math.round(oMax * 0.5 / stepFor(oMax)) * stepFor(oMax), oMax); $("gOwn").value = G.own;
+  $("gOwnMax").textContent = "Up to " + amt(oMax) + ", the " + goal.title + " target.";
+  var h = "";
+  G.lv = lv.map(function (r, i) {
+    var max = capFor(r), st = stepFor(max), prev = (G.lv[i] && G.lv[i].key === r.key) ? G.lv[i] : null;
+    var who = i === 0 ? "you recruit" : "each " + lv[i - 1].title + " recruits";
+    h += '<div class="lvl"><h3>' + esc(r.title) + (r.target ? ' · target ' + amt(r.target) : '') + '</h3>' +
+      '<div class="field"><label for="gc' + i + '"><span>' + esc(r.title) + 's ' + who + '</span><b id="vc' + i + '"></b></label><input id="gc' + i + '" data-lv="' + i + '" data-f="count" type="range" min="0" max="5" step="1"></div>' +
+      '<div class="field"><label for="gb' + i + '"><span>Business each ' + esc(r.title) + ' brings, each month</span><b id="vb' + i + '"></b></label><input id="gb' + i + '" data-lv="' + i + '" data-f="biz" type="range" min="0" max="' + max + '" step="' + st + '"></div></div>';
+    return { key: r.key, count: prev ? prev.count : Math.max(1, 3 - i), biz: prev ? prev.biz : Math.round(max * 0.5 / st) * st };
+  });
+  box.innerHTML = h;
+  G.lv.forEach(function (l, i) { $("gc" + i).value = l.count; $("gb" + i).value = l.biz; });
+  planLabels();
+}
+function onMode(m) {
+  MODE = m;
+  $("panelPlan").classList.toggle("hidden", m !== "plan"); $("panelQuick").classList.toggle("hidden", m !== "quick");
+  Array.prototype.forEach.call(document.querySelectorAll("#modeTabs .btn"), function (b) { b.classList.toggle("gold", b.getAttribute("data-mode") === m); });
+  onChange();
+}
 function onChange() {
-  labels(); build();
-  $("sDB").disabled = +$("sD").value === 0; $("sS").disabled = +$("sD").value === 0; $("sSB").disabled = +$("sD").value === 0 || +$("sS").value === 0;
-  clearTimeout(TO); TO = setTimeout(run, 250);
+  if (MODE === "plan") planLabels(); else {
+    labels();
+    $("sDB").disabled = +$("sD").value === 0; $("sS").disabled = +$("sD").value === 0; $("sSB").disabled = +$("sD").value === 0 || +$("sS").value === 0;
+  }
+  build();
+  $("result").classList.add("pend");
+  if (inFlight) { dirty = true; return; }      // one request at a time; the newest slider position is sent as soon as the last answer lands
+  run();
 }
 function run() {
-  var my = ++SEQ;
-  api("orgDemoSim", { nodes: TREE, product: $("sP").value }).then(function (r) {
-    if (my !== SEQ) return;
+  inFlight = true; dirty = false;
+  var sent = TREE, metaSent = META, depthSent = DEPTH, modeSent = MODE, goalSent = G.goal;
+  api("orgDemoSim", { nodes: sent, product: $("sP").value }).then(function (r) {
     if (!r.success) { showErr(r.authExpired ? "The calculator is not available right now. Please try again later." : (r.error || "Could not calculate.")); return; }
-    showErr(""); RES = r.nodes; draw();
-  }).catch(function () { if (my === SEQ) showErr("Could not reach the server. Check your connection."); });
+    showErr("");
+    if (!dirty) { RES = r.nodes; ROOTFROM = r.rootFrom || {}; draw(); }      // show every answer unless a newer position is already waiting
+    else { RES = r.nodes; ROOTFROM = r.rootFrom || {}; try { drawLive(sent, metaSent, depthSent, modeSent); } catch (e) {} }
+  }).catch(function () { showErr("Could not reach the server. Check your connection."); })
+    .then(function () { inFlight = false; if (dirty) { build(); run(); } else $("result").classList.remove("pend"); });
+}
+function drawLive(sent, metaSent, depthSent, modeSent) {   // an in-between answer while the slider is still moving: paint it against the team it was calculated for
+  var t = TREE, m = META, d = DEPTH, md = MODE; TREE = sent; META = metaSent; DEPTH = depthSent; MODE = modeSent;
+  try { draw(); } finally { TREE = t; META = m; DEPTH = d; MODE = md; }
 }
 
 // ---- drawing
@@ -170,15 +256,25 @@ function rankIdx(key) { for (var i = 0; i < INFO.ranks.length; i++) if (INFO.ran
 function draw() {
   var y = RES.Y, tds = INFO.tds || {};
   var from = y.overrideEarn, own = y.ownEarn, tot = own + from, net = tot * (1 - (Number(tds.pan) || 0) / 100);
-  var ri = rankIdx(y.key), nxt = INFO.ranks[ri + 1];
-  var h = '<div class="sub">You earn this month, before tax</div><div class="big">' + inr(tot) + '</div>' +
-    '<div class="grid2" style="margin-top:10px"><div class="mini"><b>' + inr(own) + '</b><span>From customers you bring yourself</span></div><div class="mini"><b>' + inr(from) + '</b><span>From your team\'s business</span></div></div>' +
-    '<div class="grid2" style="margin-top:10px"><div class="mini"><b>' + esc(y.title) + '</b><span>Your rank this month</span></div><div class="mini"><b>' + amt(y.team) + '</b><span>Business counted for you</span></div></div>';
+  var ri = rankIdx(y.key), nxt = INFO.ranks[ri + 1], h = "";
+  h += '<div class="sub">You earn this month, before tax</div><div class="big">' + inr(tot) + '</div>';
+  if (MODE === "plan") {
+    var goal = INFO.ranks.filter(function (r) { return r.key === G.goal; })[0], reached = ri >= rankIdx(G.goal);
+    h += '<div class="meter ' + (reached ? "ok" : "no") + '"><b>' + (reached ? "This plan reaches " + esc(goal.title) + "." : "In this plan you would be " + esc(y.title) + ", not yet " + esc(goal.title) + ".") + '</b>' +
+      '<div class="sub" style="color:inherit;margin-top:2px">Business counted ' + amt(y.team) + ' of ' + amt(goal.target) + ' needed' + (reached ? "." : ". Add " + amt(goal.target - y.team) + " more, from you or your team, to reach it.") + '</div>' +
+      '<div class="bar"><i style="width:' + Math.min(100, y.team / goal.target * 100) + '%"></i></div></div>';
+    var lv = planRanks(), by = {};
+    Object.keys(ROOTFROM).forEach(function (c) { var d = DEPTH[c] || 0; by[d] = (by[d] || 0) + ROOTFROM[c]; });
+    h += '<div class="tw" style="margin-top:12px"><table style="min-width:0"><tr><th>Where it comes from</th><th>Per month</th></tr><tr><td>Your own customers</td><td>' + inr(own) + '</td></tr>' +
+      lv.map(function (r, i) { return '<tr><td>Your ' + esc(r.title) + 's’ business' + (i ? " (further down)" : "") + '</td><td>' + inr(by[i + 1] || 0) + '</td></tr>'; }).join("") +
+      '<tr><td><b>Total, before tax</b></td><td><b>' + inr(tot) + '</b></td></tr></table></div>';
+  } else {
+    h += '<div class="grid2" style="margin-top:10px"><div class="mini"><b>' + inr(own) + '</b><span>From customers you bring yourself</span></div><div class="mini"><b>' + inr(from) + '</b><span>From your team\'s business</span></div></div>' +
+      '<div class="grid2" style="margin-top:10px"><div class="mini"><b>' + esc(y.title) + '</b><span>Your rank this month</span></div><div class="mini"><b>' + amt(y.team) + '</b><span>Business counted for you</span></div></div>';
+    if (nxt) { var pct = Math.min(100, y.team / nxt.target * 100); h += '<div style="margin-top:12px" class="sub">Next rank: <b style="color:var(--text)">' + esc(nxt.title) + '</b> at ' + amt(nxt.target) + ' a month. ' + (y.team >= nxt.target ? "Reached." : amt(nxt.target - y.team) + " to go.") + '</div><div class="bar"><i style="width:' + pct + '%"></i></div>'; }
+    else h += '<div class="sub" style="margin-top:10px">This is the top rank.</div>';
+  }
   if (tds.pan) h += '<div class="sub" style="margin-top:8px">After ' + tds.pan + '% TDS (with PAN): about <b style="color:var(--text)">' + inr(net) + '</b>. GST is added only if you are GST-registered.</div>';
-  if (nxt) {
-    var pct = Math.min(100, y.team / nxt.target * 100);
-    h += '<div style="margin-top:12px" class="sub">Next rank: <b style="color:var(--text)">' + esc(nxt.title) + '</b> at ' + amt(nxt.target) + ' a month. ' + (y.team >= nxt.target ? "Reached." : amt(nxt.target - y.team) + " to go.") + '</div><div class="bar"><i style="width:' + pct + '%"></i></div>';
-  } else h += '<div class="sub" style="margin-top:10px">This is the top rank.</div>';
   $("result").innerHTML = h;
   $("tree").innerHTML = nodeHtml("Y");
   drawMis();
@@ -199,7 +295,7 @@ function staticParts() {
   var first = null; INFO.ranks.forEach(function (r) { if (!first && r.order > 0 && r.canRecruit) first = r; });
   $("flow").innerHTML = [
     ["Customer applies", "The customer applies through your link or you add them. The lead is stamped with you and everyone above you."],
-    ["Documents checked", "Your support team verifies documents for completion and submits. You see which leads are waiting, on hold or rejected."],
+    ["Documents checked", "Our support team verifies documents. You see which leads are waiting, on hold or rejected."],
     ["Sent to a lender", "A verified lead goes to a lender or DSA. The status updates as the lender responds."],
     ["Loan disbursed", "The lender's disbursed amount is recorded on the lead. It counts as business for you and every person above you."],
     ["Lender pays us", "When the commission is received we record it. Your own share is booked straight away."],
@@ -229,16 +325,29 @@ function boot() {
     if (!r.success) { showErr(r.authExpired ? "This page is not available right now. Please try again later." : (r.error || "Could not load.")); return; }
     INFO = r;
     var sel = $("sP"); sel.innerHTML = '<option value="ALL">All loan types (typical mix)</option>' + (r.products || []).map(function (p) { return '<option value="' + esc(p.code) + '">' + esc(p.name) + '</option>'; }).join("");
-    staticParts(); onChange();
+    staticParts();
+    var opts = r.ranks.filter(function (x) { return x.order > 0; });
+    $("gGoal").innerHTML = opts.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(x.title) + '</option>'; }).join("");
+    G.goal = (opts.filter(function (x) { return x.key === "Regional"; })[0] || opts[opts.length - 1]).key; $("gGoal").value = G.goal; planControls(); onMode("plan");
   }).catch(function () { showErr("Could not reach the server. Check your connection."); });
 }
 document.addEventListener("click", function (e) { var t = e.target.closest("[data-tog]"); if (t) { var c = t.getAttribute("data-tog"); OPEN[c] = !OPEN[c]; $("tree").innerHTML = nodeHtml("Y"); } });
 ["sOwn", "sD", "sDB", "sS", "sSB", "sP"].forEach(function (id) { $(id).addEventListener("input", onChange); $(id).addEventListener("change", onChange); });
+$("gGoal").addEventListener("change", function () { G.goal = this.value; G.lv = []; G.own = 0; planControls(); onChange(); });
+$("gOwn").addEventListener("input", function () { G.own = +this.value; onChange(); });
+$("gLevels").addEventListener("input", function (e) {
+  var t = e.target, i = t.getAttribute("data-lv"); if (i === null) return;
+  G.lv[+i][t.getAttribute("data-f")] = +t.value;
+  if (t.getAttribute("data-f") === "count") { while (planTotal(G.lv.map(function (l) { return l.count; })) > MAXN && G.lv[+i].count > 0) { G.lv[+i].count--; } t.value = G.lv[+i].count; }
+  onChange();
+});
+$("gMax").addEventListener("click", function () { G.own = +$("gOwn").max; $("gOwn").value = G.own; planRanks().forEach(function (r, i) { G.lv[i].biz = capFor(r); $("gb" + i).value = G.lv[i].biz; }); onChange(); });
+document.getElementById("modeTabs").addEventListener("click", function (e) { var b = e.target.closest("[data-mode]"); if (b) onMode(b.getAttribute("data-mode")); });
 (function () {
   var m = /[?&]ref=([^&]+)/.exec(location.search), ref = m ? decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9\-]/g, "").slice(0, 24) : "";
   if (ref) $("join").href = "join.html?ref=" + encodeURIComponent(ref);
 })();
-labels(); build(); boot();
+boot();
 </script>
 </body>
 </html>

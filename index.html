@@ -88,7 +88,8 @@ input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px soli
     <div class="field"><label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password"></div>
     <div id="lErr" class="err hidden"></div>
     <button class="btn btn-gold btn-block" id="lBtn">Log in</button>
-    <div class="sub" style="margin-top:10px">Your PIN was emailed to you when you were added to the team. Forgot it? Ask the admin for a reset.</div>
+    <div id="lOk" class="hidden" style="margin-top:10px;font-size:14px;color:#157347;background:#E7F6EC;border-radius:8px;padding:8px 10px"></div>
+    <div class="sub" style="margin-top:12px;text-align:center">Forgot your PIN? <a href="#" id="lForgot" style="color:var(--gold);font-weight:600">Email me a new PIN</a><br>Enter your mobile number above first. The new PIN goes to the email address we have for you.</div>
   </div>
 </div>
 
@@ -173,6 +174,20 @@ $("lBtn").addEventListener("click", function () {
         start();
       });
   }).catch(function (e) { $("lErr").textContent = e.message || "Network problem. Try again."; $("lErr").classList.remove("hidden"); });
+});
+$("lForgot").addEventListener("click", function (ev) {
+  ev.preventDefault();
+  var mobile = $("lMobile").value.replace(/\D/g, "").slice(-10), err = $("lErr"), ok = $("lOk");
+  err.classList.add("hidden"); ok.classList.add("hidden");
+  if (mobile.length !== 10) { err.textContent = "Enter your mobile number first, then tap this again."; err.classList.remove("hidden"); return; }
+  var a = $("lForgot"); if (a.getAttribute("data-busy")) return; a.setAttribute("data-busy", "1"); a.textContent = "Sending…";
+  fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "orgForgotPin", mobile: mobile }) })
+    .then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.success) { err.textContent = j.error || "Could not send the PIN."; err.classList.remove("hidden"); return; }
+      ok.textContent = "A new PIN has been emailed to " + (j.email || "your registered email") + ". Check your inbox and spam folder, then log in with it. The old PIN no longer works.";
+      ok.classList.remove("hidden"); $("lPin").value = ""; $("lPin").focus();
+    }).catch(function () { err.textContent = "Network problem. Please try again."; err.classList.remove("hidden"); })
+    .then(function () { a.removeAttribute("data-busy"); a.textContent = "Email me a new PIN"; });
 });
 $("lPin").addEventListener("keydown", function (e) { if (e.key === "Enter") $("lBtn").click(); });
 function logout(silent) {

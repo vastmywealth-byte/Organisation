@@ -194,6 +194,7 @@
       $('main').innerHTML = h;
       BZ.plan = ''; BZ.states = [];
       wireBiz();
+      try { if (window.vmwBizExtra) window.vmwBizExtra(); } catch (e) { /* creatives are optional */ }
       if (sub) loadBizLeads();
       loadStates();
     }).catch(fail);

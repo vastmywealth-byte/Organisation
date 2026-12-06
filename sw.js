@@ -1,6 +1,6 @@
 // Service worker for the VMW organisation app.
 // BUMP `VERSION` on every release: phones then show "Update available" and load the new files.
-var VERSION = "org-v11";
+var VERSION = "org-v12";
 var SHELL = ["./", "./index.html", "./org-ranks.js", "./org-extra.js", "./org-claims.js", "./join.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./logo.jpg"];
 
 self.addEventListener("install", function (e) {

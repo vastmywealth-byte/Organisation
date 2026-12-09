@@ -1297,10 +1297,12 @@ module.exports = QRCode;
       cap: '🏡 Buying, building or renovating a home? Know your eligibility first, compare lenders in one place and get support till your loan is disbursed.' },
     { id: 'lap', kind: 'loan', icon: '🏢', title: 'Loan Against Property', head: ['Make your property', 'work for you'], sub: 'Funds against your residential or commercial property', pts: ['Free eligibility check', 'Guidance on documents', 'Support till disbursal'], cta: 'Check eligibility', c1: '#2B1B10', c2: '#6B4423',
       cap: '🏢 Need funds for a big goal? Explore a loan against your property. Check eligibility for free and get guidance till disbursal.' },
-    { id: 'vl', kind: 'loan', icon: '🚗', title: 'Vehicle Loan', head: ['Drive home', 'your new vehicle'], sub: 'Car, two-wheeler and commercial vehicle loans', pts: ['Quick eligibility check', 'Options from multiple lenders', 'Track your file online'], cta: 'Check eligibility', c1: '#10233A', c2: '#1F5A8A',
-      cap: '🚗 Planning to buy a car, bike or commercial vehicle? Check your eligibility quickly and see options from multiple lenders.' },
-    { id: 'el', kind: 'loan', icon: '🎓', title: 'Education Loan', head: ['Study your', 'dream course'], sub: 'Education loan guidance for India and abroad', pts: ['Check eligibility before you apply', 'Help with the document list', 'Support from application to disbursal'], cta: 'Check eligibility', c1: '#0E2A1E', c2: '#237A4F',
-      cap: '🎓 Dreaming of a great course? Get guidance on an education loan: eligibility, documents and support till disbursal.' },
+    { id: 'wc', kind: 'loan', icon: '🏢', title: 'Working Capital', head: ['Working capital', 'against property'], sub: 'Up to 150% of your property value', pts: ['Funds for your business needs', 'Free eligibility check', 'Guidance till disbursal'], cta: 'Check eligibility', c1: '#2B1B10', c2: '#8A5A2B',
+      cap: '🏢 Need working capital for your business? Explore funding against your property, up to 150% of property value. Check eligibility for free.' },
+    { id: 'il', kind: 'loan', page: 'instant.html', icon: '⚡', title: 'Instant Loan', head: ['Instant loan', 'up to ₹2 lakh'], sub: 'Personal, business and startup loans', pts: ['Simple form, name, mobile and email', 'See lenders and apply on their page', 'Quick and paperless'], cta: 'See lenders', c1: '#0B2A3A', c2: '#1B7A8C',
+      cap: '⚡ Need up to ₹2 lakh quickly? See instant loan options for personal, business and startup needs and apply in minutes.' },
+    { id: 'cc', kind: 'loan', page: 'cards.html', icon: '💳', title: 'Credit Card', head: ['Find the right', 'credit card'], sub: 'Cards from leading banks, in one place', pts: ['Pick a bank, see its cards', 'Apply on the bank\'s page', 'Simple and quick'], cta: 'Choose a card', c1: '#1A1030', c2: '#6B2F8F',
+      cap: '💳 Looking for a credit card? Pick your bank, see its cards and apply in minutes.' },
     { id: 'rp', kind: 'team', icon: '🤝', title: 'Earn with us (recruit)', head: ['Earn on every', 'loan you refer'], sub: 'Become a Vast My Wealth partner', pts: ['Free app to track customers and earnings', 'Learn how a team earns, with a live demo', 'Join in minutes'], cta: 'See the demo & join', c1: '#2A1F08', c2: '#7A5A14', note: TEAM_NOTE,
       cap: '🤝 Want to earn by helping people get loans? Join Vast My Wealth as a partner. See how it works, with a live demo, and join in minutes.' },
     { id: 'rt', kind: 'team', icon: '📈', title: 'Build a team (recruit)', head: ['Build a team,', 'grow with us'], sub: 'Rank-based growth in the Vast My Wealth network', pts: ['See how a team earns before you join', 'Add your own people inside the app', 'Your progress tracked automatically'], cta: 'See the demo & join', c1: '#1A1030', c2: '#5A2F8F', note: TEAM_NOTE,
@@ -1386,7 +1388,13 @@ module.exports = QRCode;
     var L = links(), key = CZ.link[t.id] || (t.kind === 'loan' ? 'loan' : 'team');
     if (!L[key]) key = L.loan ? 'loan' : 'team';
     var seat = (ME && ME.seat) || {}, mob = (SESS && SESS.mobile) || seat.mobile || '';
-    return { name: seat.name || (SESS && SESS.name) || 'Vast My Wealth', mobile: CZ.showMobile && mob ? mob : '', link: L[key], key: key };
+    var lk = L[key];
+    var LP = { pl: 'PL', bl: 'BL', hl: 'HL', lap: 'LAP', wc: 'WC' };   // the picture's loan is pre-selected on the apply page
+    if (key === 'loan' && LP[t.id] && lk) lk += (lk.indexOf('?') === -1 ? '?' : '&') + 'loan=' + LP[t.id];
+    if (key === 'loan' && t.page && L.loan) {   // Instant Loan / Credit Card posters point at their own page, carrying the same ref
+      lk = L.loan.split('#')[0].split('?')[0].replace(/[^\/]*$/, '') + t.page + (/[?&]ref=([^&]+)/.test(L.loan) ? '?ref=' + RegExp.$1 : '');
+    }
+    return { name: seat.name || (SESS && SESS.name) || 'Vast My Wealth', mobile: CZ.showMobile && mob ? mob : '', link: lk, key: key };
   }
 
   function canBlob(canvas) { return new Promise(function (res) { canvas.toBlob(res, 'image/png'); }); }

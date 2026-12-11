@@ -7,6 +7,8 @@
 <meta name="description" content="Share Loan Mela with friends and family. Earn 1% on every instant loan disbursed and Rs 1,000 on every credit card activated. Free to join.">
 <meta name="theme-color" content="#16233F">
 <link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#0E1628;--panel:#16233F;--panel-2:#1D2D4F;--line:#2A3C63;--text:#EAF0FF;--muted:#9FB0D3;--gold:#D4A64A;--ok:#4CC38A;--ok-bg:rgba(76,195,138,.14);--bad:#F0665E;--bad-bg:rgba(240,102,94,.14);--info-bg:rgba(90,140,255,.12)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -48,9 +50,14 @@ a{color:var(--gold)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 rgba(212,166,74,0)}50%{box-shadow:0 4px 20px rgba(212,166,74,.5)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.ibar{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--gold);color:#1a1405;padding:9px 12px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:13.5px;font-weight:600;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.ibar button{border:0;border-radius:8px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:13px}
+#ibGo{background:#16233F;color:#fff}#ibX{background:transparent;color:#1a1405;font-size:18px;padding:2px 8px}
+.ibar.hidden{display:none}
 </style>
 </head>
 <body>
+<div id="ibar" class="ibar hidden"><span id="ibTxt">Install the Vast My Wealth app on your phone</span><button id="ibGo">Install</button><button id="ibX" aria-label="Close">&#10005;</button></div>
 <div class="wrap">
   <div class="head"><img src="logo.jpg" alt="" onerror="this.style.display='none'"><div><h1>Become a Mela Mitra</h1><div class="sub">Free to join. Share Loan Mela, earn on every loan and card.</div></div></div>
   <noscript><div class="err">Please turn on JavaScript to use this page.</div></noscript>
@@ -64,7 +71,7 @@ a{color:var(--gold)}
         <div class="rate"><b id="ilPct">1%</b><span>on every instant loan disbursed</span></div>
         <div class="rate"><b id="ccFlat">₹1,000</b><span>on every credit card activated</span></div>
       </div>
-      <div class="ex"><b>Example only:</b> <span id="example"></span>. Earnings depend on loans actually disbursed and cards activated. They are not guaranteed.</div>
+      <div class="ex"><b>Monthly earning opportunity:</b> <span id="example"></span></div>
     </div>
 
     <div id="formBox">
@@ -170,6 +177,22 @@ function start() {
   });
 }
 start();
+
+/* ---- install-app popup (same behaviour as the app) ---- */
+(function () {
+  var def = null, bar = document.getElementById("ibar");
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function standalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
+  function dismissed() { var t = Number(lsGet("mela_install_x") || 0); return t && Date.now() - t < 7 * 864e5; }
+  function show(txt, canClick) { if (standalone() || dismissed()) return; document.getElementById("ibTxt").textContent = txt; document.getElementById("ibGo").style.display = canClick ? "" : "none"; bar.classList.remove("hidden"); }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); def = e; show("Install the Vast My Wealth app on your phone", true); });
+  window.addEventListener("appinstalled", function () { bar.classList.add("hidden"); def = null; });
+  document.getElementById("ibGo").addEventListener("click", function () { if (!def) return; def.prompt(); def.userChoice.finally(function () { def = null; bar.classList.add("hidden"); }); });
+  document.getElementById("ibX").addEventListener("click", function () { lsSet("mela_install_x", String(Date.now())); bar.classList.add("hidden"); });
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone()) setTimeout(function () { show("To install: tap Share, then \u201cAdd to Home Screen\u201d", false); }, 1500);
+  if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+})();
 </script>
 </body>
 </html>

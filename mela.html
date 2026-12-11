@@ -129,7 +129,7 @@ function register() {
   if (!/^[6-9]\d{9}$/.test(body.mobile)) return showErr("Please enter a valid 10-digit mobile number.");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) return showErr("Please enter a valid e-mail address. Your PIN is sent there.");
   var btn = $("submit"); btn.disabled = true; var old = btn.textContent; btn.textContent = "Creating…";
-  api("melaRegister", body).then(function (r) {
+  api("orgMelaRegister", body).then(function (r) {
     if (!r.success) {
       showErr(r.error || "Could not complete the sign-up.");
       if (r.rulesChanged) { var b = el("button", "btn", "Reload the page"); b.onclick = function () { location.reload(); }; $("regErr").appendChild(b); }
@@ -153,7 +153,7 @@ $("submit").onclick = register;
 
 function start() {
   $("loading").classList.remove("hidden"); $("loadErr").classList.add("hidden");
-  api("melaInfo").then(function (r) {
+  api("orgMelaInfo").then(function (r) {
     if (!r.success) throw new Error(r.error || "Could not load.");
     S.info = r;
     $("ilPct").textContent = r.ilPct + "%";

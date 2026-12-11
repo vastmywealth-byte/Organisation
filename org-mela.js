@@ -63,7 +63,7 @@
       '<div class="name" style="font-size:18px">🎉 Earn with Loan Mela</div>' +
       '<div class="sub" style="margin:6px 0 10px">Share your link with friends and family. When they take a loan or card through it, you earn.</div>' +
       '<div class="stats">' + box(r.ilPct + '%', 'on every instant loan disbursed') + box(R(r.ccFlat), 'on every credit card activated') + '</div>' +
-      '<div class="sub" style="margin-top:8px"><b>Example only:</b> ' + E(r.example) + '. Earnings depend on loans actually disbursed and cards activated, and are not guaranteed. ' +
+      '<div class="sub" style="margin-top:8px"><b>Monthly earning opportunity:</b> ' + E(r.example) + ' ' +
       'Paid in the monthly payout by the 15th of the next month, after we receive the commission from the lender.</div></div>';
 
     h += '<div class="sec">Your Loan Mela link</div><div class="card">' +

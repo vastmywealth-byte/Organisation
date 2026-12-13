@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Join Vast My Wealth</title>
 <meta name="theme-color" content="#16233F">
+<link rel="preconnect" href="https://vmw-portal-api.vastmywealth.workers.dev" crossorigin>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{--bg:#0E1628;--panel:#16233F;--panel-2:#1D2D4F;--line:#2A3C63;--text:#EAF0FF;--muted:#9FB0D3;--gold:#D4A64A;--ok:#4CC38A;--ok-bg:rgba(76,195,138,.14);--bad:#F0665E;--bad-bg:rgba(240,102,94,.14);--warn:#F0B94B;--warn-bg:rgba(240,185,75,.14);--info-bg:rgba(90,140,255,.12)}
@@ -70,7 +71,7 @@ a{color:var(--gold)}
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><img src="logo.jpg" alt="" onerror="this.style.display='none'"><div><h1>Join Vast My Wealth</h1><div class="sub">Free to join. Earn from loans you bring. Build a team when you are ready.</div></div></div>
+  <div class="head"><img src="logo-sm.jpg" width="52" height="52" alt="" onerror="this.style.display='none'"><div><h1>Join Vast My Wealth</h1><div class="sub">Free to join. Earn from loans you bring. Build a team when you are ready.</div></div></div>
   <div class="steps" id="steps"><span></span><span></span><span></span><span></span></div>
   <noscript><div class="err">Please turn on JavaScript to use this page.</div></noscript>
   <div id="loading" class="sub">Loading…</div>
@@ -281,16 +282,26 @@ $("to4").onclick = function () { show(4); };
 $("back3").onclick = function () { show(3); };
 $("submit").onclick = register;
 
+var INFO_KEY = "vmw_join_info_v1";
+function savedInfo() { try { var t = localStorage.getItem(INFO_KEY); var o = t && JSON.parse(t); return o && o.success && o.ranks && o.zones && o.products ? o : null; } catch (e) { return null; } }
+function applyInfo(r) {
+  S.info = r; S.calc = {};
+  var z = $("fZone"); clear(z); z.appendChild(el("option", "", "Choose…")); z.firstChild.value = "";
+  r.zones.forEach(function (n) { var o = el("option", "", n); o.value = n; z.appendChild(o); });
+  var m = /[?&]ref=([^&]+)/.exec(location.search); if (m) $("fRef").value = decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9\-]/g, "").slice(0, 24);
+  $("loading").classList.add("hidden"); renderRanks(); show(1);
+}
 function start() {
-  $("loading").classList.remove("hidden"); $("loadErr").classList.add("hidden");
+  $("loadErr").classList.add("hidden");
+  var saved = savedInfo(), shown = false;
+  if (saved) { try { applyInfo(saved); shown = true; } catch (e) { shown = false; } }     // page appears at once from the last copy
+  if (!shown) $("loading").classList.remove("hidden");
   api("orgJoinInfo").then(function (r) {
     if (!r.success) throw new Error(r.error || "Could not load.");
-    S.info = r; S.calc = {};
-    var z = $("fZone"); clear(z); z.appendChild(el("option", "", "Choose…")); z.firstChild.value = "";
-    r.zones.forEach(function (n) { var o = el("option", "", n); o.value = n; z.appendChild(o); });
-    var m = /[?&]ref=([^&]+)/.exec(location.search); if (m) $("fRef").value = decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9\-]/g, "").slice(0, 24);
-    $("loading").classList.add("hidden"); renderRanks(); show(1);
+    try { localStorage.setItem(INFO_KEY, JSON.stringify(r)); } catch (e) {}                 // used next time; the page already on screen is left alone
+    if (!shown) applyInfo(r);
   }).catch(function (e) {
+    if (shown) return;                                                                      // saved copy is on screen; a failed refresh is not shown
     $("loading").classList.add("hidden");
     var box = $("loadErr"); box.classList.remove("hidden"); box.textContent = (e.message || "Could not load.") + " ";
     var b = el("button", "btn gold", "Try again"); b.onclick = start; box.appendChild(b);

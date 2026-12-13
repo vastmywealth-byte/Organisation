@@ -144,7 +144,7 @@
   var lv = document.getElementById('loginView');
   if (lv && !document.getElementById('joinLink')) {
     var jl = document.createElement('div'); jl.id = 'joinLink'; jl.className = 'sub'; jl.style.cssText = 'text-align:center;margin-top:14px';
-    jl.innerHTML = 'New here? <a href="join.html" style="color:var(--gold)">See how it works and join</a>';
+    jl.innerHTML = 'New here? <a href="join.html" style="color:var(--gold)">Earning Potential</a>';
     lv.appendChild(jl);
   }
 

@@ -6,6 +6,7 @@
 <title>Become a Mela Mitra | Vast My Wealth</title>
 <meta name="description" content="Share Loan Mela with friends and family. Earn 1% on every instant loan disbursed and Rs 1,000 on every credit card activated. Free to join.">
 <meta name="theme-color" content="#16233F">
+<link rel="preconnect" href="https://vmw-portal-api.vastmywealth.workers.dev" crossorigin>
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -59,7 +60,7 @@ a{color:var(--gold)}
 <body>
 <div id="ibar" class="ibar hidden"><span id="ibTxt">Install the Vast My Wealth app on your phone</span><button id="ibGo">Install</button><button id="ibX" aria-label="Close">&#10005;</button></div>
 <div class="wrap">
-  <div class="head"><img src="logo.jpg" alt="" onerror="this.style.display='none'"><div><h1>Become a Mela Mitra</h1><div class="sub">Free to join. Share Loan Mela, earn on every loan and card.</div></div></div>
+  <div class="head"><img src="logo-sm.jpg" width="52" height="52" alt="" onerror="this.style.display='none'"><div><h1>Become a Mela Mitra</h1><div class="sub">Free to join. Share Loan Mela, earn on every loan and card.</div></div></div>
   <noscript><div class="err">Please turn on JavaScript to use this page.</div></noscript>
   <div id="loading" class="sub">Loading…</div>
   <div id="loadErr" class="err hidden"></div>
@@ -158,19 +159,29 @@ function register() {
 $("agree").onchange = function () { $("submit").disabled = !this.checked; };
 $("submit").onclick = register;
 
+var INFO_KEY = "vmw_mela_info_v1";
+function savedInfo() { try { var t = localStorage.getItem(INFO_KEY); var o = t && JSON.parse(t); return o && o.success && o.terms && o.version ? o : null; } catch (e) { return null; } }
+function applyInfo(r) {
+  S.info = r;
+  $("ilPct").textContent = r.ilPct + "%";
+  $("ccFlat").textContent = inr(r.ccFlat);
+  $("example").textContent = r.example;
+  var ul = $("terms"); clear(ul); r.terms.forEach(function (t) { ul.appendChild(el("li", "", t)); });
+  var m = /[?&]ref=([^&]+)/.exec(location.search);
+  if (m && !$("fRef").value) $("fRef").value = decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9\-]/g, "").slice(0, 24);
+  $("loading").classList.add("hidden"); $("main").classList.remove("hidden");
+}
 function start() {
-  $("loading").classList.remove("hidden"); $("loadErr").classList.add("hidden");
+  $("loadErr").classList.add("hidden");
+  var saved = savedInfo(), shown = false;
+  if (saved) { try { applyInfo(saved); shown = true; } catch (e) { shown = false; } }      // page appears at once from the last copy
+  if (!shown) $("loading").classList.remove("hidden");
   api("orgMelaInfo").then(function (r) {
     if (!r.success) throw new Error(r.error || "Could not load.");
-    S.info = r;
-    $("ilPct").textContent = r.ilPct + "%";
-    $("ccFlat").textContent = inr(r.ccFlat);
-    $("example").textContent = r.example;
-    var ul = $("terms"); clear(ul); r.terms.forEach(function (t) { ul.appendChild(el("li", "", t)); });
-    var m = /[?&]ref=([^&]+)/.exec(location.search);
-    if (m) $("fRef").value = decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9\-]/g, "").slice(0, 24);
-    $("loading").classList.add("hidden"); $("main").classList.remove("hidden");
+    try { localStorage.setItem(INFO_KEY, JSON.stringify(r)); } catch (e) {}
+    applyInfo(r);                                                                         // always show the latest rules, so the version sent at sign-up matches what the person read
   }).catch(function (e) {
+    if (shown) return;
     $("loading").classList.add("hidden");
     var box = $("loadErr"); box.classList.remove("hidden"); box.textContent = (e.message || "Could not load.") + " ";
     var b = el("button", "btn", "Try again"); b.onclick = start; box.appendChild(b);

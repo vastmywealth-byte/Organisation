@@ -75,6 +75,16 @@
       '<div class="sub" style="margin-top:8px">Every enquiry through this link is recorded under your ID ' + E(r.code) + '.' +
       (document.querySelector('#nav [data-nav="biz"]') ? ' Ready-made pictures to post are under <b>Biz Tool</b> &gt; Creatives.' : '') + '</div></div>';
 
+    if (r.waLink) {
+      var waText = 'Loans and credit cards from many lenders in one place. Tap to chat with us on WhatsApp: ' + r.waLink;
+      h += '<div class="sec">Your WhatsApp link</div><div class="card">' +
+        '<div style="word-break:break-all;font-weight:600;padding:10px;border:1px dashed var(--line);border-radius:10px;background:var(--panel-2)" id="mtWaLink">' + E(r.waLink) + '</div>' +
+        '<div class="acts" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button class="btn btn-gold btn-sm" id="mtWaCopy">Copy link</button>' +
+        '<a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(waText) + '">Share on WhatsApp</a></div>' +
+        '<div class="sub" style="margin-top:8px">Friends who tap this open a WhatsApp chat with us and get the Loan Mela offers. We follow up with them on WhatsApp, and they are recorded under your ID ' + E(r.code) + '.</div></div>';
+    }
+
     var c = r.counts || {};
     h += '<div class="sec">Your customers</div><div class="stats">' + box(c.leads || 0, 'Opened your link') + box(c.applied || 0, 'Went to a lender') + box(c.success || 0, 'Disbursed / activated') + '</div>';
     if (c.rejected) h += '<div class="sub" style="margin-top:6px">' + c.rejected + ' rejected by the lender.</div>';
@@ -103,6 +113,7 @@
 
     $('main').innerHTML = h;
     $('mtCopy').onclick = function () { copy(r.link); };
+    if ($('mtWaCopy')) $('mtWaCopy').onclick = function () { copy(r.waLink); };
     if ($('mtShare')) $('mtShare').onclick = function () { navigator.share({ title: 'Loan Mela', text: shareText, url: r.link }).catch(function () {}); };
     $('mtTeam').onclick = function () { go('team'); };
   }

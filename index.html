@@ -305,9 +305,11 @@ function viewOverview() {
 
 /* ===== leads ===== */
 var LEADS = [], LFILTER = "all", LQUERY = "", OPEN = {};
-var FILTERS = [["all", "All"], ["docs", "Waiting on documents"], ["sent", "Sent to DSA"], ["proc", "In process"], ["dis", "Disbursed"], ["hold", "Hold / Rejected"], ["mine", "My customers"]];
+var FILTERS = [["all", "All"], ["docs", "Waiting on documents"], ["sent", "Sent to DSA"], ["proc", "In process"], ["dis", "Disbursed"], ["hold", "Hold / Rejected"], ["inst", "Instant & Cards"], ["mine", "My customers"]];
 function leadMatch(l) {
   var f = LFILTER;
+  if (f === "inst") { if (!l.instant) return false; }
+  else if (f !== "mine" && f !== "all" && l.instant) return false;   // document / DSA filters never list instant or card customers
   if (f === "docs" && !(l.state === "Pending Documents" || l.state === "Needs Verification")) return false;
   if (f === "sent" && l.state !== "Sent to DSA") return false;
   if (f === "proc" && !(l.dsaCategory === "Processing" || l.dsaCategory === "Follow-up")) return false;
@@ -318,6 +320,14 @@ function leadMatch(l) {
   return true;
 }
 function stageTag(l) {
+  if (l.instant) {
+    var st = String(l.status || "");
+    if (/disburs|activat/i.test(st)) return '<span class="tag ok">' + esc(st) + "</span>";
+    if (/approv/i.test(st)) return '<span class="tag ok">Approved</span>';
+    if (/reject/i.test(st)) return '<span class="tag bad">Rejected</span>';
+    if (st) return '<span class="tag warn">' + esc(st) + "</span>";
+    return '<span class="tag' + (l.clicks > 0 ? " warn" : "") + '">' + esc(l.state || "Offers shown") + "</span>";
+  }
   if (l.dsaCategory === "Disbursed") return '<span class="tag ok">Disbursed</span>';
   if (l.dsaCategory === "Rejected") return '<span class="tag bad">DSA rejected</span>';
   if (l.dsaCategory === "Processing") return '<span class="tag ok">In process' + (l.dsaBank ? " · " + esc(l.dsaBank) : "") + "</span>";
@@ -357,7 +367,17 @@ function waHref(l) {
     : "Hi " + first + ", this is " + me + " from Vast My Wealth about your " + l.product + " loan application (Ref " + l.leadId + "). We need a few documents to move your file forward. Please send them here on WhatsApp, or upload them securely: " + (l.link || "");
   return "https://wa.me/91" + String(l.mobile).replace(/\D/g, "").slice(-10) + "?text=" + encodeURIComponent(t);
 }
+function instBody(l) {
+  var h = '<div class="lead-body"><div class="sub">Lead ID ' + esc(l.leadId) + (l.disbursedAmount ? " · " + inr(l.disbursedAmount) : "") + "</div>";
+  h += '<div class="sub" style="margin-top:4px">' + (l.lender ? "Last opened: " + esc(l.lender) + (l.card ? " · " + esc(l.card) : "") + " · " + l.clicks + " tap" + (l.clicks === 1 ? "" : "s") : "Has not tapped Apply at a lender yet.") + "</div>";
+  h += '<div class="sub" style="margin-top:4px">The customer applies on the lender\'s own page; status updates come from the lender\'s report.</div>';
+  if (!l.mine) return h + '<div class="sub" style="margin-top:6px">Mobile ' + esc(l.mobile) + ". Actions belong to the team member who owns this customer.</div></div>";
+  var m10 = String(l.mobile).replace(/\D/g, "").slice(-10), first = String(l.name || "").split(" ")[0] || "there";
+  var t = "Hi " + first + ", this is " + ME.seat.name + " from Vast My Wealth about your " + l.product + " enquiry. Do you need any help to complete your application?";
+  return h + '<div class="acts"><a class="btn btn-line btn-sm" href="tel:' + escA(m10) + '">Call ' + esc(l.mobile) + '</a><a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/91' + m10 + "?text=" + encodeURIComponent(t) + '">WhatsApp</a></div></div>';
+}
 function leadBody(l) {
+  if (l.instant) return instBody(l);
   var h = '<div class="lead-body">';
   h += '<div class="sub">Lead ID ' + esc(l.leadId) + (l.dsaStatus ? " · DSA: " + esc(l.dsaStatus) : "") + (l.disbursedAmount ? " · Disbursed " + inr(l.disbursedAmount) : "") + "</div>";
   if (l.reason) h += '<div class="sub" style="margin-top:4px">' + esc(l.reason) + "</div>";
@@ -642,5 +662,6 @@ var VMWCard = (function () {
 <script src="org-extra.js"></script>
 <script src="org-claims.js"></script>
 <script src="org-creatives.js"></script>
+<script src="org-mela.js"></script>
 </body>
 </html>

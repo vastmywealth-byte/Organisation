@@ -268,6 +268,15 @@ function register() {
     $("doneMsg").textContent = r.message || "Your login has been created.";
     $("doneNext").textContent = "Your ID is " + r.code + ". Log in with your mobile number and the PIN from the e-mail, then change the PIN under Me. Your progress towards " + (rank(S.goal) ? rank(S.goal).title : "your goal") + " shows on the home screen.";
     show(5);
+    // take them to the login page after a few seconds (the button stays for anyone who wants to go sooner)
+    var left = 8, lb = $("loginBtn");
+    if (lb) {
+      var tick = function () {
+        if (left <= 0) { location.href = lb.getAttribute("href") || "./"; return; }
+        lb.textContent = "Go to login (" + left + ")"; left--; setTimeout(tick, 1000);
+      };
+      tick();
+    }
   }).catch(function (e) { showRegErr(e.message || "Network problem. Please try again."); })
     .then(function () { btn.disabled = false; btn.textContent = old; });
 }
